@@ -40,6 +40,10 @@ void main(int whichchoice, string page) {
         // ── Simple run_choice(1) cases ─────────────────────────────────────
         case 299:
         case 303:
+        case 397:
+        case 398:
+        case 399:
+        case 400:
         case 403:
         case 701:
         case 1468:
@@ -55,6 +59,8 @@ void main(int whichchoice, string page) {
             break;
 
         // ── Simple run_choice(2) cases ─────────────────────────────────────
+        case 396:
+        case 401:
         case 804:
         case 1469:
         case 1470:
@@ -77,6 +83,7 @@ void main(int whichchoice, string page) {
             break;
 
         // ── Simple run_choice(5) cases ─────────────────────────────────────
+        case 1060:
         case 1312:
         case 1599:
             run_choice(5);
@@ -106,36 +113,20 @@ void main(int whichchoice, string page) {
                     run_choice(3);
                 }
             } else {
-                int [int] healer = {0:3, 1:1, 2:2}; stashboxCheck(healer);
+                int [int] healer = {0:3, 1:2, 2:1}; stashboxCheck(healer);
             }
             break;  // healer:   3→1→2
 
-        // ── Mer-kin school ────────────────────────────────────────────────
-        case 396:
-        case 397:
-        case 398:
-            if (get_property("elementaryQueue") == "")
-                set_property("elementaryQueue","000, 000, 000, 000, 000");
-            buffer elementaryQueue = to_buffer(get_property("elementaryQueue"));
-            append(elementaryQueue, ", " + last_choice());
-            delete(elementaryQueue,0,5);
-            set_property("elementaryQueue",to_string(elementaryQueue));
-            break;
-        case 399:
-        case 400:
-            elementaryQueue = to_buffer(get_property("elementaryQueue"));
-            append(elementaryQueue, ", " + last_choice());
-            delete(elementaryQueue,0,5);
-            set_property("elementaryQueue",to_string(elementaryQueue));
-            set_property("NCtoC","true");
-            run_choice(1);
-            break;
-        case 401:
-            elementaryQueue = to_buffer(get_property("elementaryQueue"));
-            append(elementaryQueue, ", " + last_choice());
-            delete(elementaryQueue,0,5);
-            set_property("elementaryQueue",to_string(elementaryQueue));
-            run_choice(2);
+        case 525:
+            while (handling_choice( )){
+                puzzleBoxOutcomes();
+                for x from 1 to 7{
+                    if (puzzleOutcomes[get_property("intriguingPuzzleBoxStep").to_int()][x] == ""){
+                        run_choice(x);
+                        break;
+                    }
+                }
+            }
             break;
 
         // ── Dread scroll puzzle ───────────────────────────────────────────
@@ -261,8 +252,22 @@ void main(int whichchoice, string page) {
         // The same table drives Map the Monsters (1435) below, so the two
         // monster-pickers can never disagree about what we want in a zone.
         case 1557:
-            set_property("NCtoC","true");
             location here = my_location();
+            // Seahorse taming: the Peridot is only worth it on the seahorse. If it isn't
+            // offered, walk away rather than pull a sea cow.
+            if (here == $location[The Coral Corral] && get_property("seahorseName") == ""
+                && to_int(get_property("lassoTrainingCount")) >= 20
+                && item_amount($item[sea cowbell]) >= 3 && item_amount($item[sea lasso]) > 0) {
+                if (contains_text(page, "wild seahorse")) {
+                    set_property("NCtoC","true");
+                    run_choice(1, "bandersnatch=778");
+                    run_choice(2);
+                } else {
+                    run_choice(2);
+                }
+                break;
+            }
+            set_property("NCtoC","true");
             int target = zoneTarget(here);
             if (target > 0) {
                 run_choice(1, "bandersnatch=" + target);
